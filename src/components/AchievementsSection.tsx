@@ -3,6 +3,8 @@ import { ArrowUpRight, Instagram, Youtube } from 'lucide-react';
 import { SOCIAL_REACH_DATA } from '../lib/landingData';
 import { computeCardTilt, normalizePointer, type CardTiltState } from '../lib/motion3d';
 import { useCanHover, useReducedMotion, useRevealOnScroll } from '../hooks/useMotionPreferences';
+import { useLanguage } from '../contexts/LanguageContext';
+import { usePortfolio } from '../contexts/PortfolioContext';
 import { AnimatedCounter } from './AnimatedCounter';
 
 const NEUTRAL_TILT: CardTiltState = {
@@ -13,6 +15,8 @@ const NEUTRAL_TILT: CardTiltState = {
 };
 
 export function AchievementsSection() {
+  const { t, lang, isRtl } = useLanguage();
+  const { portfolio } = usePortfolio();
   const sectionRef = useRef<HTMLElement>(null);
   const igCardRef = useRef<HTMLDivElement>(null);
   const ytCardRef = useRef<HTMLDivElement>(null);
@@ -37,7 +41,11 @@ export function AchievementsSection() {
   };
 
   const { instagram, youtube } = SOCIAL_REACH_DATA;
-  const hasYoutubeLink = youtube.profileUrl.trim().length > 0;
+  const reach = portfolio.reach;
+  const igUrl = reach.instagramUrl || instagram.profileUrl;
+  const igHandle = reach.instagramHandle || instagram.handle;
+  const ytUrl = reach.youtubeUrl || youtube.profileUrl;
+  const hasYoutubeLink = ytUrl.trim().length > 0;
 
   return (
     <section
@@ -46,7 +54,6 @@ export function AchievementsSection() {
       aria-labelledby="achievements-heading"
       className="relative w-full overflow-x-clip border-t border-[#F2EFE9]/10 bg-[#0D0D0C]/82 px-5 pt-28 pb-24 sm:px-8 md:px-12 md:pt-36 md:pb-32 lg:px-16"
     >
-      {/* Subtle 3D background editorial depth watermark */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none overflow-hidden text-center"
@@ -54,16 +61,15 @@ export function AchievementsSection() {
         <span
           className="font-display block uppercase tracking-[-0.02em] text-[#ECE6D8]/[0.028]"
           style={{
-            fontSize: 'clamp(7rem, 24vw, 22rem)',
-            lineHeight: 0.85,
+            fontSize: 'clamp(6rem, 22vw, 20rem)',
+            lineHeight: 0.9,
           }}
         >
-          REACH
+          {t.achievements.watermark}
         </span>
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px]">
-        {/* Section Header */}
         <div
           className={`reveal flex flex-col gap-6 pb-14 md:flex-row md:items-end md:justify-between ${
             isVisible ? 'is-visible' : ''
@@ -71,30 +77,28 @@ export function AchievementsSection() {
         >
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#B8A88A]">
-              Verified Audience Milestones
+              {t.achievements.eyebrow}
             </p>
             <h2
               id="achievements-heading"
               className="font-display mt-4 uppercase text-[#ECE6D8] tracking-[-0.01em]"
               style={{
-                fontSize: 'clamp(2.85rem, 7.6vw, 6.2rem)',
-                lineHeight: 0.98,
+                fontSize: 'clamp(2.6rem, 7.2vw, 5.9rem)',
+                lineHeight: 1.02,
                 textShadow: '0 18px 42px rgba(0,0,0,0.65)',
               }}
             >
-              SOCIAL MEDIA &amp;
+              {t.achievements.titleLine1}
               <br />
-              DIGITAL REACH
+              {t.achievements.titleLine2}
             </h2>
           </div>
 
-          <p className="max-w-[44ch] text-balance text-sm leading-relaxed text-[#F2EFE9]/66 md:text-right">
-            Select verified reach figures provided directly — maintained as editable data without
-            fabricated analytics, dates, or engagement rates.
+          <p className="max-w-[44ch] text-balance text-sm leading-relaxed text-[#F2EFE9]/66 md:text-end">
+            {t.achievements.subtitle}
           </p>
         </div>
 
-        {/* Two-Platform 3D Editorial Panels */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-7">
           {/* INSTAGRAM PANEL */}
           <div
@@ -119,7 +123,6 @@ export function AchievementsSection() {
               />
 
               <div className="relative z-10">
-                {/* Platform header + clickable Instagram profile link */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F2EFE9]/12 pb-6">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-10 w-10 items-center justify-center border border-[#B8A88A]/45 bg-[#B8A88A]/8 text-[#B8A88A]">
@@ -130,21 +133,22 @@ export function AchievementsSection() {
                         {instagram.platform}
                       </p>
                       <a
-                        href={instagram.profileUrl}
+                        href={igUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        dir="ltr"
                         className="mt-0.5 inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-[#F2EFE9] transition-colors hover:text-[#B8A88A]"
                       >
-                        {instagram.handle}
+                        {igHandle}
                         <ArrowUpRight size={14} className="text-[#B8A88A]" aria-hidden="true" />
                       </a>
                     </div>
                   </div>
                 </div>
 
-                {/* Oversized 3D Animated Counter */}
                 <div className="mt-10">
                   <p
+                    data-latin-display="true"
                     className="font-display text-[#ECE6D8] tracking-[-0.02em]"
                     style={{
                       fontSize: 'clamp(4.4rem, 10.5vw, 7.6rem)',
@@ -154,7 +158,7 @@ export function AchievementsSection() {
                     }}
                   >
                     <AnimatedCounter
-                      target={instagram.metric.target}
+                      target={reach.instagramReelTarget}
                       prefix={instagram.metric.prefix}
                       suffix={instagram.metric.suffix}
                       active={isVisible}
@@ -162,27 +166,28 @@ export function AchievementsSection() {
                   </p>
 
                   <h3 className="mt-5 text-xs sm:text-sm font-medium uppercase tracking-[0.24em] text-[#B8A88A]">
-                    {instagram.metric.label}
+                    {t.achievements.instagramLabel}
                   </h3>
 
                   <p className="mt-4 max-w-[38ch] text-sm sm:text-[15px] font-light leading-[1.7] text-[#F2EFE9]/78">
-                    {instagram.metric.accuracyNote}
+                    {reach.instagramReelAccuracy[lang] || t.achievements.instagramAccuracy}
                   </p>
                 </div>
               </div>
 
-              <div className="relative z-10 mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#F2EFE9]/10 pt-5">
-                <span className="text-[10px] uppercase tracking-[0.2em] text-[#F2EFE9]/45">
-                  {instagram.editableNote}
-                </span>
+              <div className="relative z-10 mt-10 flex items-center justify-end border-t border-[#F2EFE9]/10 pt-5">
                 <a
-                  href={instagram.profileUrl}
+                  href={igUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#B8A88A] transition-colors hover:text-[#F2EFE9]"
                 >
-                  Visit Profile
-                  <ArrowUpRight size={13} aria-hidden="true" />
+                  {t.achievements.visitProfile}
+                  <ArrowUpRight
+                    size={13}
+                    aria-hidden="true"
+                    className={isRtl ? '-scale-x-100' : ''}
+                  />
                 </a>
               </div>
             </div>
@@ -212,47 +217,62 @@ export function AchievementsSection() {
               />
 
               <div className="relative z-10">
-                {/* Platform header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F2EFE9]/12 pb-6">
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex h-10 w-10 items-center justify-center border border-[#B8A88A]/45 bg-[#B8A88A]/8 text-[#B8A88A]">
-                      <Youtube size={18} aria-hidden="true" />
-                    </span>
+                    {hasYoutubeLink ? (
+                      <a
+                        href={ytUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={t.achievements.youtubeChannelName}
+                        className="inline-flex h-10 w-10 items-center justify-center border border-[#B8A88A]/45 bg-[#B8A88A]/8 text-[#B8A88A] transition-colors hover:border-[#B8A88A] hover:bg-[#B8A88A]/18 hover:text-[#F2EFE9]"
+                      >
+                        <Youtube size={18} aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="inline-flex h-10 w-10 items-center justify-center border border-[#B8A88A]/45 bg-[#B8A88A]/8 text-[#B8A88A]">
+                        <Youtube size={18} aria-hidden="true" />
+                      </span>
+                    )}
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]">
                         {youtube.platform}
                       </p>
                       {hasYoutubeLink ? (
                         <a
-                          href={youtube.profileUrl}
+                          href={ytUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-0.5 inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-[#F2EFE9] transition-colors hover:text-[#B8A88A]"
                         >
-                          {youtube.handle}
-                          <ArrowUpRight size={14} className="text-[#B8A88A]" aria-hidden="true" />
+                          {t.achievements.youtubeChannelName}
+                          <ArrowUpRight
+                            size={14}
+                            aria-hidden="true"
+                            className={`text-[#B8A88A] ${isRtl ? '-scale-x-100' : ''}`}
+                          />
                         </a>
                       ) : (
                         <p className="mt-0.5 text-sm sm:text-base font-medium text-[#F2EFE9]/90">
-                          {youtube.handle}
+                          {t.achievements.youtubeChannelName}
                         </p>
                       )}
                     </div>
                   </div>
                 </div>
 
-                {/* Two YouTube Metrics Side-by-Side */}
                 <div className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-8">
                   {youtube.metrics.map((metric, idx) => (
                     <div
                       key={metric.id}
                       className={
                         idx === 1
-                          ? 'border-t border-[#F2EFE9]/10 pt-8 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0'
+                          ? 'border-t border-[#F2EFE9]/10 pt-8 sm:border-s sm:border-t-0 sm:ps-8 sm:pt-0'
                           : ''
                       }
                     >
                       <p
+                        data-latin-display="true"
                         className="font-display text-[#ECE6D8] tracking-[-0.02em]"
                         style={{
                           fontSize: 'clamp(4.4rem, 10.5vw, 7.6rem)',
@@ -262,46 +282,47 @@ export function AchievementsSection() {
                         }}
                       >
                         <AnimatedCounter
-                          target={metric.target}
-                          prefix={metric.prefix}
-                          suffix={metric.suffix}
+                          target={idx === 0 ? reach.youtubeViewsTarget : reach.youtubeSubsTarget}
+                          prefix={idx === 0 && isRtl ? '+' : metric.prefix}
+                          suffix={idx === 0 && isRtl ? 'M' : metric.suffix}
                           active={isVisible}
                           durationMs={idx === 0 ? 1100 : 1300}
                         />
                       </p>
 
                       <h3 className="mt-5 text-xs sm:text-sm font-medium uppercase tracking-[0.24em] text-[#B8A88A]">
-                        {metric.label}
+                        {idx === 0
+                          ? t.achievements.youtubeViewsLabel
+                          : t.achievements.youtubeSubsLabel}
                       </h3>
 
                       <p className="mt-4 max-w-[34ch] text-sm sm:text-[15px] font-light leading-[1.7] text-[#F2EFE9]/76">
-                        {metric.context}
+                        {idx === 0
+                          ? (reach.youtubeViewsContext[lang] || t.achievements.youtubeViewsContext)
+                          : (reach.youtubeSubsContext[lang] || t.achievements.youtubeSubsContext)}
                       </p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="relative z-10 mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#F2EFE9]/10 pt-5">
-                <span className="text-[10px] uppercase tracking-[0.2em] text-[#F2EFE9]/45">
-                  {youtube.editableNote}
-                </span>
-                {hasYoutubeLink ? (
+              {hasYoutubeLink && (
+                <div className="relative z-10 mt-10 flex items-center justify-end border-t border-[#F2EFE9]/10 pt-5">
                   <a
-                    href={youtube.profileUrl}
+                    href={ytUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#B8A88A] transition-colors hover:text-[#F2EFE9]"
                   >
-                    Visit Channel
-                    <ArrowUpRight size={13} aria-hidden="true" />
+                    {t.achievements.visitChannel}
+                    <ArrowUpRight
+                      size={13}
+                      aria-hidden="true"
+                      className={isRtl ? '-scale-x-100' : ''}
+                    />
                   </a>
-                ) : (
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#B8A88A]/80">
-                    Channel link editable
-                  </span>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

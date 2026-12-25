@@ -1,14 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
+import { PortfolioProvider } from './contexts/PortfolioContext';
 import { Logo } from './components/Logo';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { MobileMenu } from './components/MobileMenu';
 import { Hero3D } from './components/Hero3D';
 import { AboutSection } from './components/AboutSection';
 import { SelectedWorkSection } from './components/SelectedWorkSection';
 import { AchievementsSection } from './components/AchievementsSection';
 import { ServicesSection } from './components/ServicesSection';
+import { ExperienceSection } from './components/ExperienceSection';
+import { SkillsSection } from './components/SkillsSection';
+import { EducationSection } from './components/EducationSection';
+import { LanguagesSection } from './components/LanguagesSection';
 import { ArchiveContactSection } from './components/ArchiveContactSection';
 import { CaseStudyModal } from './components/CaseStudyModal';
+import { AdminModal } from './components/AdminModal';
+import { MediaLightbox, type LightboxImageItem } from './components/MediaLightbox';
 import {
   NAV_ITEMS,
   POSTER_VARIANTS,
@@ -17,10 +26,15 @@ import {
   type ProjectCaseStudy,
 } from './lib/landingData';
 
-export default function App() {
+function PortfolioShell() {
+  const { t, isRtl } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightboxVariant, setLightboxVariant] = useState<PosterVariantId | null>(null);
   const [activeProject, setActiveProject] = useState<ProjectCaseStudy | null>(null);
+  const [mediaLightbox, setMediaLightbox] = useState<{
+    items: readonly LightboxImageItem[];
+    index: number;
+  } | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
   const activeLightboxPoster =
@@ -91,22 +105,26 @@ export default function App() {
             : 'border-b border-transparent bg-transparent'
         }`}
       >
-        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-4 sm:px-8 md:px-12 lg:px-16">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-5 py-4 sm:px-8 md:px-12 lg:px-16">
           <a
             href="#home"
             onClick={(event) => {
               event.preventDefault();
               navigateToSection('#home');
             }}
-            aria-label="Eslam Essam Home"
+            aria-label={t.logoAria}
             className="text-[#F2EFE9] transition-colors hover:text-[#B8A88A]"
           >
             <Logo />
           </a>
 
           <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-8 text-[11px] font-medium uppercase tracking-[0.22em]"
+            aria-label={t.primaryNavAria}
+            className={`hidden xl:flex items-center font-medium ${
+              isRtl
+                ? 'gap-5 2xl:gap-6 text-[12px]'
+                : 'gap-4 2xl:gap-6 text-[10px] 2xl:text-[11px] uppercase tracking-[0.15em] 2xl:tracking-[0.2em]'
+            }`}
           >
             {NAV_ITEMS.map((item) => (
               <a
@@ -118,20 +136,24 @@ export default function App() {
                 }}
                 className="whitespace-nowrap shrink-0 text-[#F2EFE9]/80 transition-colors hover:text-[#B8A88A]"
               >
-                {item.label}
+                {t.nav[item.id]}
               </a>
             ))}
+            <LanguageSwitcher className="ms-2" />
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-            className="lg:hidden p-2 text-[#F2EFE9] transition-colors hover:text-[#B8A88A] cursor-pointer"
-          >
-            <Menu size={24} />
-          </button>
+          <div className="flex items-center gap-3 xl:hidden">
+            <LanguageSwitcher />
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label={t.openMenuAria}
+              aria-expanded={menuOpen}
+              className="p-2 text-[#F2EFE9] transition-colors hover:text-[#B8A88A] cursor-pointer"
+            >
+              <Menu size={24} />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -139,48 +161,69 @@ export default function App() {
       <main className="relative z-10 w-full">
         <Hero3D onOpenPoster={(variant) => setLightboxVariant(variant)} />
         <AboutSection onOpenPoster={(variant) => setLightboxVariant(variant)} />
-        <SelectedWorkSection onSelectProject={(project) => setActiveProject(project)} />
+        <SelectedWorkSection
+          onSelectProject={(project) => setActiveProject(project)}
+          onOpenImage={(items, index) => setMediaLightbox({ items, index })}
+        />
         <AchievementsSection />
         <ServicesSection />
+        <ExperienceSection />
+        <SkillsSection />
+        <EducationSection />
+        <LanguagesSection />
         <ArchiveContactSection />
       </main>
 
-      {/* Preserved Fullscreen Mobile Menu */}
+      {/* Fullscreen Mobile Menu */}
       <MobileMenu
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onNavigate={navigateToSection}
       />
 
-      {/* Phase 2 Case Study Detail Modal */}
+      {/* Case Study Detail Modal */}
       <CaseStudyModal
         project={activeProject}
         onClose={() => setActiveProject(null)}
         onPrev={() => stepProject(-1)}
         onNext={() => stepProject(1)}
+        onOpenImage={(items, index) => setMediaLightbox({ items, index })}
       />
 
-      {/* Preserved Full-resolution Dual Poster Lightbox */}
+      {/* Full-Resolution Project Media Lightbox */}
+      <MediaLightbox
+        items={mediaLightbox?.items ?? []}
+        activeIndex={mediaLightbox?.index ?? null}
+        onClose={() => setMediaLightbox(null)}
+        onChangeIndex={(index) =>
+          setMediaLightbox((prev) => (prev ? { ...prev, index } : null))
+        }
+      />
+
+      {/* Backend Content Manager Modal */}
+      <AdminModal />
+
+      {/* Full-resolution Dual Poster Lightbox */}
       {activeLightboxPoster && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Eslam Essam portrait poster"
+          aria-label={t.lightbox.dialogAria}
           onClick={() => setLightboxVariant(null)}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-[#060606]/96 p-5 backdrop-blur-md sm:p-8"
         >
           <button
             type="button"
             onClick={() => setLightboxVariant(null)}
-            aria-label="Close portrait"
-            className="absolute right-5 top-5 p-2 text-[#F2EFE9] transition-colors hover:text-[#B8A88A] cursor-pointer sm:right-8 sm:top-8"
+            aria-label={t.lightbox.closeAria}
+            className="absolute end-5 top-5 p-2 text-[#F2EFE9] transition-colors hover:text-[#B8A88A] cursor-pointer sm:end-8 sm:top-8"
           >
             <X size={26} />
           </button>
 
           <img
             src={activeLightboxPoster.src}
-            alt={activeLightboxPoster.alt}
+            alt={t.posterVariants[activeLightboxPoster.id].alt}
             onClick={(event) => event.stopPropagation()}
             className="max-h-[80vh] max-w-full border border-[#B8A88A]/35 object-contain shadow-2xl"
           />
@@ -188,7 +231,7 @@ export default function App() {
           <div
             onClick={(event) => event.stopPropagation()}
             role="tablist"
-            aria-label="Switch full-resolution poster"
+            aria-label={t.lightbox.switchTablistAria}
             className="flex items-center gap-6 border-t border-[#F2EFE9]/15 pt-3.5"
           >
             {POSTER_VARIANTS.map((variant) => {
@@ -206,7 +249,7 @@ export default function App() {
                       : 'border-b border-transparent text-[#F2EFE9]/50 hover:text-[#B8A88A]'
                   }`}
                 >
-                  {variant.label}
+                  {t.posterVariants[variant.id].label}
                 </button>
               );
             })}
@@ -214,5 +257,15 @@ export default function App() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <PortfolioProvider>
+        <PortfolioShell />
+      </PortfolioProvider>
+    </LanguageProvider>
   );
 }

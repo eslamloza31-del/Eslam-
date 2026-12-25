@@ -49,6 +49,19 @@ export function useRevealOnScroll<T extends HTMLElement>(
     const element = ref.current;
     if (!element) return;
 
+    const rect = element.getBoundingClientRect();
+    const viewportHeight = window.innerHeight || 900;
+    if (rect.top < viewportHeight && rect.bottom > 0) {
+      setVisible(true);
+      return;
+    }
+
+    const maxReasonableThreshold =
+      rect.height > 0
+        ? Math.min(threshold, (viewportHeight * 0.12) / rect.height)
+        : threshold;
+    const effectiveThreshold = Math.max(0.001, Math.min(1, maxReasonableThreshold));
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
@@ -56,7 +69,7 @@ export function useRevealOnScroll<T extends HTMLElement>(
           observer.unobserve(element);
         }
       },
-      { threshold },
+      { threshold: effectiveThreshold },
     );
 
     observer.observe(element);

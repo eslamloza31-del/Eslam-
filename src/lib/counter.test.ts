@@ -25,7 +25,7 @@ test('interpolateCounter eases monotonically and bypasses animation under reduce
 });
 
 test('formatCounterValue formats prefixes and suffixes accurately', () => {
-  assert.equal(formatCounterValue(103, '', 'K+'), '103K+');
+  assert.equal(formatCounterValue(103, '~', 'K'), '~103K');
   assert.equal(formatCounterValue(11, '', 'M+'), '11M+');
   assert.equal(formatCounterValue(41, '~', 'K'), '~41K');
 });

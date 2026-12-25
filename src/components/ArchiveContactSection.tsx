@@ -1,11 +1,8 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { ArrowUp, ArrowUpRight, Check } from 'lucide-react';
-import {
-  HERO_DISCIPLINE_LINE,
-  validateContactForm,
-  WHATSAPP_CONTACT,
-} from '../lib/landingData';
+import { useRef } from 'react';
+import { ArrowUp, ArrowUpRight, Instagram, Lock, Mail } from 'lucide-react';
 import { useRevealOnScroll } from '../hooks/useMotionPreferences';
+import { useLanguage } from '../contexts/LanguageContext';
+import { usePortfolio } from '../contexts/PortfolioContext';
 
 function WhatsAppIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
@@ -22,37 +19,15 @@ function WhatsAppIcon({ className = 'h-5 w-5' }: { className?: string }) {
 }
 
 export function ArchiveContactSection() {
+  const { t, isRtl } = useLanguage();
+  const { portfolio, openAdmin } = usePortfolio();
   const contactRef = useRef<HTMLElement>(null);
   const contactVisible = useRevealOnScroll(contactRef, 0.14);
-
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const validationError = validateContactForm({ name, email, message });
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-    setError('');
-    setSubmitted(true);
-  };
-
-  const resetForm = () => {
-    setName('');
-    setEmail('');
-    setMessage('');
-    setError('');
-    setSubmitted(false);
-  };
+  const contact = portfolio.contact;
+  const emailHref = `mailto:${contact.emailAddress}`;
 
   return (
     <>
-      {/* Contact Section — Direct WhatsApp CTA + unconnected inquiry preview form */}
       <section
         id="contact"
         ref={contactRef}
@@ -60,191 +35,171 @@ export function ArchiveContactSection() {
         className="relative w-full border-t border-[#F2EFE9]/10 bg-[#0D0D0C]/80 px-5 pt-28 pb-24 sm:px-8 md:px-12 md:pt-36 md:pb-32 lg:px-16"
       >
         <div
-          className={`reveal mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16 ${
+          className={`reveal mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-14 lg:grid-cols-12 lg:items-start lg:gap-16 ${
             contactVisible ? 'is-visible' : ''
           }`}
         >
-          {/* Left Column — Heading, Phone Number & Prominent Direct WhatsApp CTA */}
-          <div className="lg:col-span-5">
+          {/* Left Column — Heading & Direct WhatsApp */}
+          <div className="lg:col-span-6">
             <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#B8A88A]">
-              Direct Contact
+              {t.contact.eyebrow}
             </p>
             <h2
               id="contact-heading"
               className="font-display mt-4 uppercase text-[#ECE6D8] tracking-[-0.01em]"
               style={{
-                fontSize: 'clamp(3rem, 7.6vw, 5.8rem)',
-                lineHeight: 0.94,
+                fontSize: 'clamp(2.8rem, 7.2vw, 5.6rem)',
+                lineHeight: 0.96,
               }}
             >
-              {WHATSAPP_CONTACT.heading}
+              {t.contact.heading}
             </h2>
-            <p className="mt-6 max-w-[42ch] text-sm sm:text-base font-light leading-relaxed text-[#F2EFE9]/74">
-              Available for digital marketing, branding, graphic design, photography, filmmaking,
-              web design, and UX/UI collaborations.
+            <p className="mt-6 max-w-[44ch] text-sm sm:text-base font-light leading-relaxed text-[#F2EFE9]/74">
+              {t.contact.subtitle}
             </p>
 
-            {/* Clear Phone Display & Direct WhatsApp Action */}
             <div className="mt-9 border-t border-[#F2EFE9]/12 pt-8">
               <p className="text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]">
-                WhatsApp Phone
+                {t.contact.whatsappPhoneLabel}
               </p>
               <a
-                href={WHATSAPP_CONTACT.url}
+                href={contact.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 dir="ltr"
+                data-latin-display="true"
                 className="font-display mt-2 inline-block text-3xl sm:text-4xl tracking-[0.04em] text-[#ECE6D8] transition-colors hover:text-[#B8A88A]"
               >
-                {WHATSAPP_CONTACT.displayPhone}
+                {contact.displayPhone}
               </a>
 
               <div className="mt-7">
                 <a
-                  href={WHATSAPP_CONTACT.url}
+                  href={contact.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group inline-flex w-full items-center justify-center gap-3 border border-[#25D366]/55 bg-[#25D366]/[0.1] px-7 py-4 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.18em] text-[#F2EFE9] transition-all duration-300 hover:border-[#25D366] hover:bg-[#25D366]/[0.2] sm:w-auto"
                 >
                   <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366] transition-transform duration-300 group-hover:scale-105" />
-                  <span className="whitespace-nowrap">{WHATSAPP_CONTACT.buttonLabel}</span>
+                  <span className="whitespace-nowrap">{t.contact.whatsappButton}</span>
                   <ArrowUpRight
                     size={15}
                     aria-hidden="true"
-                    className="shrink-0 text-[#B8A88A] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className={`shrink-0 text-[#B8A88A] transition-transform duration-300 ${
+                      isRtl
+                        ? '-scale-x-100 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
+                        : 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                    }`}
                   />
                 </a>
               </div>
-
-              <p className="mt-5 max-w-[42ch] text-xs leading-relaxed text-[#F2EFE9]/48">
-                Opens WhatsApp directly. The message form alongside remains unconnected until a
-                backend email service is configured.
-              </p>
             </div>
           </div>
 
-          {/* Right Column — Preserved Inquiry Preview Form */}
-          <div className="lg:col-span-7">
-            {submitted ? (
-              <div className="border border-[#B8A88A]/45 bg-[#0A0A0A] p-8 sm:p-10">
-                <div className="flex items-center gap-3 text-[#F2EFE9]">
-                  <Check size={18} className="text-[#B8A88A]" />
-                  <p className="text-base font-medium tracking-wide">
-                    Form preview validated (not sent)
-                  </p>
-                </div>
-                <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-[#F2EFE9]/68">
-                  Your details passed local validation only. For immediate contact, use the direct
-                  WhatsApp button.
+          {/* Right Column — Direct Email & Instagram Channels */}
+          <div className="lg:col-span-6">
+            <div className="divide-y divide-[#F2EFE9]/10 border border-[#F2EFE9]/10 bg-[#0A0A0A]/90 p-7 sm:p-10">
+              <div className="pb-8">
+                <p className="text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]">
+                  {t.contact.emailLabel}
                 </p>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="mt-8 border border-[#B8A88A]/50 px-6 py-3 text-[11px] font-medium uppercase tracking-[0.22em] text-[#F2EFE9] transition-colors hover:bg-[#B8A88A]/14 cursor-pointer"
+                <a
+                  href={emailHref}
+                  dir="ltr"
+                  className="mt-2 inline-block break-all text-xl sm:text-2xl font-light text-[#ECE6D8] transition-colors hover:text-[#B8A88A]"
                 >
-                  Clear Preview Form
-                </button>
+                  {contact.emailAddress}
+                </a>
+                <div className="mt-5">
+                  <a
+                    href={emailHref}
+                    className="group inline-flex w-full items-center justify-center gap-3 border border-[#B8A88A]/55 bg-[#B8A88A]/[0.08] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-[#F2EFE9] transition-all duration-300 hover:border-[#B8A88A] hover:bg-[#B8A88A]/[0.18] sm:w-auto"
+                  >
+                    <Mail size={16} aria-hidden="true" className="shrink-0 text-[#B8A88A]" />
+                    <span className="whitespace-nowrap">{t.contact.emailButton}</span>
+                    <ArrowUpRight
+                      size={14}
+                      aria-hidden="true"
+                      className={`shrink-0 text-[#B8A88A] transition-transform duration-300 ${
+                        isRtl
+                          ? '-scale-x-100 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
+                          : 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                      }`}
+                    />
+                  </a>
+                </div>
               </div>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                noValidate
-                className="space-y-7 border border-[#F2EFE9]/10 bg-[#0A0A0A]/90 p-7 sm:p-10"
-              >
-                <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="block text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]"
-                    >
-                      Name
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      placeholder="Your full name"
-                      className="mt-2.5 w-full border-b border-[#F2EFE9]/22 bg-transparent py-2.5 text-sm text-[#F2EFE9] placeholder:text-[#F2EFE9]/30 transition-colors focus:border-[#B8A88A] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="block text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]"
-                    >
-                      Email
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      placeholder="you@domain.com"
-                      className="mt-2.5 w-full border-b border-[#F2EFE9]/22 bg-transparent py-2.5 text-sm text-[#F2EFE9] placeholder:text-[#F2EFE9]/30 transition-colors focus:border-[#B8A88A] focus:outline-none"
-                    />
-                  </div>
-                </div>
 
-                <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="block text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]"
+              <div className="pt-8">
+                <p className="text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]">
+                  {t.contact.instagramLabel}
+                </p>
+                <a
+                  href={contact.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="mt-2 inline-block text-xl sm:text-2xl font-light text-[#ECE6D8] transition-colors hover:text-[#B8A88A]"
+                >
+                  {contact.instagramHandle}
+                </a>
+                <div className="mt-5">
+                  <a
+                    href={contact.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex w-full items-center justify-center gap-3 border border-[#F2EFE9]/22 bg-[#F2EFE9]/[0.04] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-[#F2EFE9] transition-all duration-300 hover:border-[#B8A88A]/65 hover:bg-[#B8A88A]/[0.1] sm:w-auto"
                   >
-                    Project Brief
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    rows={4}
-                    value={message}
-                    onChange={(event) => setMessage(event.target.value)}
-                    placeholder="Share a concise overview of your idea, goals, or timeline."
-                    className="mt-2.5 w-full resize-none border-b border-[#F2EFE9]/22 bg-transparent py-2.5 text-sm text-[#F2EFE9] placeholder:text-[#F2EFE9]/30 transition-colors focus:border-[#B8A88A] focus:outline-none"
-                  />
+                    <Instagram size={16} aria-hidden="true" className="shrink-0 text-[#B8A88A]" />
+                    <span className="whitespace-nowrap">{t.contact.instagramButton}</span>
+                    <ArrowUpRight
+                      size={14}
+                      aria-hidden="true"
+                      className={`shrink-0 text-[#B8A88A] transition-transform duration-300 ${
+                        isRtl
+                          ? '-scale-x-100 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
+                          : 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                      }`}
+                    />
+                  </a>
                 </div>
-
-                {error && (
-                  <p role="alert" className="text-xs text-[#E4B88A]">
-                    {error}
-                  </p>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                  <button
-                    type="submit"
-                    className="border border-[#B8A88A]/65 bg-[#B8A88A]/10 px-7 py-3 text-[11px] font-medium uppercase tracking-[0.24em] text-[#F2EFE9] transition-colors hover:bg-[#B8A88A] hover:text-[#0A0A0A] cursor-pointer"
-                  >
-                    Preview Submission
-                  </button>
-                  <span className="text-[11px] text-[#F2EFE9]/48">
-                    Unconnected form &mdash; backend pending
-                  </span>
-                </div>
-              </form>
-            )}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Minimal Editorial Footer */}
       <footer className="relative border-t border-[#F2EFE9]/10 bg-[#080808] px-5 py-8 sm:px-8 md:px-12 lg:px-16">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <p className="font-display text-lg tracking-[0.06em] uppercase text-[#ECE6D8]">
-              ESLAM ESSAM
+              {t.brandName}
             </p>
             <p className="text-[10px] uppercase tracking-[0.22em] text-[#F2EFE9]/50">
-              {HERO_DISCIPLINE_LINE}
+              {t.hero.disciplineLine}
             </p>
           </div>
 
-          <a
-            href="#home"
-            className="inline-flex items-center gap-2 self-start text-[11px] uppercase tracking-[0.24em] text-[#B8A88A] transition-colors hover:text-[#F2EFE9] sm:self-auto"
-          >
-            Back to Top
-            <ArrowUp size={13} />
-          </a>
+          <div className="flex items-center gap-6 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={openAdmin}
+              aria-label={isRtl ? 'إدارة محتوى الباك اند' : 'Manage backend content'}
+              data-testid="open-admin-button"
+              className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] text-[#F2EFE9]/40 transition-colors hover:text-[#B8A88A] cursor-pointer"
+            >
+              <Lock size={12} />
+              {isRtl ? 'إدارة' : 'Manage'}
+            </button>
+
+            <a
+              href="#home"
+              className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-[#B8A88A] transition-colors hover:text-[#F2EFE9]"
+            >
+              {t.contact.backToTop}
+              <ArrowUp size={13} />
+            </a>
+          </div>
         </div>
       </footer>
     </>

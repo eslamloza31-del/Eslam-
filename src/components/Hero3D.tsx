@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Maximize2 } from 'lucide-react';
 import {
   HERO_CLEAN_PORTRAIT_SRC,
-  HERO_DISCIPLINE_LINE,
   type PosterVariantId,
 } from '../lib/landingData';
 import {
@@ -12,12 +11,14 @@ import {
   type PointerCoord,
 } from '../lib/motion3d';
 import { useCanHover, useReducedMotion } from '../hooks/useMotionPreferences';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface Hero3DProps {
   onOpenPoster: (variant: PosterVariantId) => void;
 }
 
 export function Hero3D({ onOpenPoster }: Hero3DProps) {
+  const { t, isRtl } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const canHover = useCanHover();
@@ -71,7 +72,7 @@ export function Hero3D({ onOpenPoster }: Hero3DProps) {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      aria-label="Hero — Eslam Essam"
+      aria-label={t.hero.ariaLabel}
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip px-5 pt-24 pb-8 sm:px-8 md:px-12 lg:px-16"
     >
       {/* Ambient cinematic lighting behind the 3D stage (pure radial gradient, zero GPU blur cost) */}
@@ -91,14 +92,14 @@ export function Hero3D({ onOpenPoster }: Hero3DProps) {
 
       {/* Top editorial metadata line */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between pt-2 text-[11px] uppercase tracking-[0.26em] text-[#B8A88A]/90">
-        <span>Editorial Portfolio</span>
+        <span>{t.hero.topLeft}</span>
         <span className="hidden sm:inline text-[#F2EFE9]/55">
-          Cinematic Direction &amp; Visual Craft
+          {t.hero.topRight}
         </span>
       </div>
 
-      {/* Central 3D Layered Stage — Stacked cleanly on mobile, wide 3D flanking layers on desktop */}
-      <div className="hero-stage relative z-10 mx-auto my-auto flex w-full max-w-[1440px] items-center justify-center py-5 sm:py-8">
+      {/* Central 3D Layered Stage — Kept LTR so monumental ESLAM / ESSAM poster framing matches design */}
+      <div dir="ltr" className="hero-stage relative z-10 mx-auto my-auto flex w-full max-w-[1440px] items-center justify-center py-5 sm:py-8">
         <div
           data-hero-3d-stage="true"
           className="preserve-3d relative flex w-full flex-col items-center justify-center gap-3 transition-transform duration-200 ease-out lg:h-[clamp(440px,65vh,650px)] lg:flex-row lg:gap-0"
@@ -157,7 +158,7 @@ export function Hero3D({ onOpenPoster }: Hero3DProps) {
             <button
               type="button"
               onClick={() => onOpenPoster('clean')}
-              aria-label="Inspect full-resolution Eslam Essam portrait poster"
+              aria-label={t.hero.inspectPortraitAria}
               className="group relative w-full max-w-[330px] sm:max-w-[380px] aspect-[4/5] overflow-hidden border border-[#B8A88A]/28 bg-[#050505] cursor-pointer focus-visible:outline-[#B8A88A] transition-colors duration-300 hover:border-[#B8A88A]/65 lg:h-[96%] lg:w-auto lg:max-h-[600px] lg:max-w-none"
               style={{
                 boxShadow: '0 45px 90px -20px rgba(0, 0, 0, 0.96)',
@@ -204,7 +205,7 @@ export function Hero3D({ onOpenPoster }: Hero3DProps) {
               {/* Hover affordance */}
               <span className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 border border-[#B8A88A]/45 bg-[#0A0A0A]/85 px-3.5 py-1.5 text-[10px] uppercase tracking-[0.22em] text-[#F2EFE9] opacity-0 transition-opacity duration-300 group-hover:opacity-100 whitespace-nowrap">
                 <Maximize2 size={11} className="text-[#B8A88A]" />
-                Full Poster
+                {t.hero.fullPosterBadge}
               </span>
             </button>
           </div>
@@ -257,8 +258,12 @@ export function Hero3D({ onOpenPoster }: Hero3DProps) {
       {/* Bottom Hero Bar — exact discipline line & minimal actions */}
       <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-col gap-5 border-t border-[#F2EFE9]/12 pt-5 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.24em] text-[#F2EFE9]/92 leading-relaxed">
-            {HERO_DISCIPLINE_LINE}
+          <p
+            className={`font-medium text-[#F2EFE9]/92 leading-relaxed ${
+              isRtl ? 'text-sm sm:text-[15px]' : 'text-[11px] sm:text-xs uppercase tracking-[0.24em]'
+            }`}
+          >
+            {t.hero.disciplineLine}
           </p>
         </div>
 
@@ -269,14 +274,14 @@ export function Hero3D({ onOpenPoster }: Hero3DProps) {
             className="inline-flex items-center gap-2.5 border border-[#B8A88A]/45 bg-[#0A0A0A]/80 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F2EFE9] transition-colors duration-300 hover:border-[#B8A88A] hover:bg-[#B8A88A]/14 cursor-pointer"
           >
             <Maximize2 size={13} className="text-[#B8A88A]" />
-            View Full Poster
+            {t.hero.viewFullPoster}
           </button>
 
           <a
             href="#about"
             className="group inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#B8A88A] transition-colors hover:text-[#F2EFE9]"
           >
-            <span>Scroll</span>
+            <span>{t.hero.scrollLabel}</span>
             <span className="relative inline-flex h-6 w-px overflow-hidden bg-[#F2EFE9]/20">
               <span className="animate-scroll-line block h-3 w-px bg-[#B8A88A]" />
             </span>

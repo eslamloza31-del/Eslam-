@@ -1,14 +1,10 @@
 import { useRef, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
-import {
-  ABOUT_ROLE_LABEL,
-  ABOUT_TEXT,
-  ABOUT_TITLE,
-  POSTER_VARIANTS,
-  type PosterVariantId,
-} from '../lib/landingData';
+import { POSTER_VARIANTS, type PosterVariantId } from '../lib/landingData';
 import { computeCardTilt, normalizePointer, type CardTiltState } from '../lib/motion3d';
 import { useCanHover, useReducedMotion, useRevealOnScroll } from '../hooks/useMotionPreferences';
+import { useLanguage } from '../contexts/LanguageContext';
+import { usePortfolio } from '../contexts/PortfolioContext';
 
 interface AboutSectionProps {
   onOpenPoster: (variant: PosterVariantId) => void;
@@ -22,6 +18,8 @@ const NEUTRAL_TILT: CardTiltState = {
 };
 
 export function AboutSection({ onOpenPoster }: AboutSectionProps) {
+  const { t, lang } = useLanguage();
+  const { portfolio } = usePortfolio();
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLButtonElement>(null);
   const isVisible = useRevealOnScroll(sectionRef, 0.14);
@@ -59,55 +57,39 @@ export function AboutSection({ onOpenPoster }: AboutSectionProps) {
           className={`reveal lg:col-span-7 ${isVisible ? 'is-visible' : ''}`}
         >
           <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#B8A88A]">
-            Profile
+            {t.about.eyebrow}
           </p>
 
           <h2
             id="about-heading"
             className="font-display mt-4 uppercase text-[#ECE6D8] tracking-[-0.01em]"
             style={{
-              fontSize: 'clamp(3.6rem, 9.5vw, 7.8rem)',
-              lineHeight: 0.88,
+              fontSize: 'clamp(3.2rem, 8.6vw, 7.4rem)',
+              lineHeight: 0.9,
             }}
           >
-            {ABOUT_TITLE}
+            {t.about.title}
           </h2>
 
           <p className="mt-5 text-xs sm:text-sm font-medium uppercase tracking-[0.22em] text-[#B8A88A]">
-            {ABOUT_ROLE_LABEL}
+            {portfolio.about.roleLabel[lang] || t.about.roleLabel}
           </p>
 
           <div className="my-7 h-px w-24 bg-[#B8A88A]/65" aria-hidden="true" />
 
-          <p className="max-w-[60ch] text-lg sm:text-xl md:text-2xl font-light leading-[1.62] tracking-[-0.01em] text-[#F2EFE9]/90">
-            &ldquo;{ABOUT_TEXT}&rdquo;
+          <p className="max-w-[60ch] text-lg sm:text-xl md:text-2xl font-light leading-[1.68] text-[#F2EFE9]/90">
+            &ldquo;{portfolio.about.bio[lang] || t.about.bio}&rdquo;
           </p>
 
           <div className="mt-10 grid grid-cols-1 gap-5 border-t border-[#F2EFE9]/12 pt-7 sm:grid-cols-3">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]">
-                Approach
-              </p>
-              <p className="mt-1.5 text-sm text-[#F2EFE9]/80">
-                Strategy led by visual clarity
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]">
-                Mediums
-              </p>
-              <p className="mt-1.5 text-sm text-[#F2EFE9]/80">
-                Marketing, Film, Design &amp; Web
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]">
-                Aesthetic
-              </p>
-              <p className="mt-1.5 text-sm text-[#F2EFE9]/80">
-                Cinematic &amp; editorial minimalism
-              </p>
-            </div>
+            {t.about.pillars.map((pillar) => (
+              <div key={pillar.label}>
+                <p className="text-[10px] uppercase tracking-[0.24em] text-[#B8A88A]">
+                  {pillar.label}
+                </p>
+                <p className="mt-1.5 text-sm text-[#F2EFE9]/80">{pillar.value}</p>
+              </div>
+            ))}
           </div>
 
           <button
@@ -116,7 +98,7 @@ export function AboutSection({ onOpenPoster }: AboutSectionProps) {
             className="mt-10 inline-flex items-center gap-2.5 border-b border-[#B8A88A]/60 pb-1.5 text-[11px] font-medium uppercase tracking-[0.24em] text-[#F2EFE9] transition-colors hover:border-[#F2EFE9] hover:text-[#B8A88A] cursor-pointer"
           >
             <Maximize2 size={13} className="text-[#B8A88A]" />
-            Open Full Poster Reference
+            {t.about.openPosterButton}
           </button>
         </div>
 
@@ -134,8 +116,8 @@ export function AboutSection({ onOpenPoster }: AboutSectionProps) {
               onClick={() => onOpenPoster(selectedVariant)}
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
-              aria-label={`Open full-resolution ${activePoster.label}`}
-              className="group relative block w-full overflow-hidden border border-[#F2EFE9]/15 bg-[#060606] text-left transition-[transform,border-color] duration-200 ease-out hover:border-[#B8A88A]/55 cursor-pointer"
+              aria-label={t.posterVariants[activePoster.id].label}
+              className="group relative block w-full overflow-hidden border border-[#F2EFE9]/15 bg-[#060606] text-start transition-[transform,border-color] duration-200 ease-out hover:border-[#B8A88A]/55 cursor-pointer"
               style={{
                 transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
                 boxShadow: '0 40px 80px -24px rgba(0, 0, 0, 0.92)',
@@ -143,7 +125,7 @@ export function AboutSection({ onOpenPoster }: AboutSectionProps) {
             >
               <img
                 src={activePoster.src}
-                alt={activePoster.alt}
+                alt={t.posterVariants[activePoster.id].alt}
                 className="block w-full h-auto object-cover"
               />
               {/* Subtle specular sheen following cursor */}
@@ -157,7 +139,11 @@ export function AboutSection({ onOpenPoster }: AboutSectionProps) {
             </button>
 
             <div className="mt-4 flex items-center justify-between gap-4 border-t border-[#F2EFE9]/10 pt-3.5">
-              <div role="tablist" aria-label="Poster version" className="flex items-center gap-4">
+              <div
+                role="tablist"
+                aria-label={t.about.posterTablistAria}
+                className="flex items-center gap-4"
+              >
                 {POSTER_VARIANTS.map((variant) => {
                   const isActive = variant.id === selectedVariant;
                   return (
@@ -173,13 +159,13 @@ export function AboutSection({ onOpenPoster }: AboutSectionProps) {
                           : 'border-b border-transparent text-[#F2EFE9]/48 hover:text-[#B8A88A]'
                       }`}
                     >
-                      {variant.label}
+                      {t.posterVariants[variant.id].label}
                     </button>
                   );
                 })}
               </div>
               <span className="text-[10px] uppercase tracking-[0.2em] text-[#B8A88A]">
-                Enlarge
+                {t.about.enlargeLabel}
               </span>
             </div>
           </div>

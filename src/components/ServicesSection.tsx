@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { SERVICE_ITEMS, type ServiceItem } from '../lib/landingData';
 import { computeCardTilt, normalizePointer, type CardTiltState } from '../lib/motion3d';
 import { useCanHover, useReducedMotion, useRevealOnScroll } from '../hooks/useMotionPreferences';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const NEUTRAL_TILT: CardTiltState = {
   rotateX: 0,
@@ -19,6 +21,7 @@ function ServiceCard({
   index: number;
   parentVisible: boolean;
 }) {
+  const { t, isRtl } = useLanguage();
   const cardRef = useRef<HTMLDivElement>(null);
   const canHover = useCanHover();
   const reducedMotion = useReducedMotion();
@@ -32,6 +35,9 @@ function ServiceCard({
     const pointer = normalizePointer(event.clientX, event.clientY, rect);
     setTilt(computeCardTilt(pointer, 4, reducedMotion));
   };
+
+  const translated = t.services.items[item.code];
+  const isUxService = item.code === '07';
 
   return (
     <div
@@ -63,20 +69,42 @@ function ServiceCard({
           >
             {item.code}
           </span>
-          <h3 className="font-display mt-5 text-2xl sm:text-[1.9rem] uppercase leading-[0.96] tracking-[0.005em] text-[#ECE6D8] transition-colors group-hover:text-[#F2EFE9]">
-            {item.title}
+          <h3 className="font-display mt-5 text-2xl sm:text-[1.8rem] uppercase leading-[1.05] tracking-[0.005em] text-[#ECE6D8] transition-colors group-hover:text-[#F2EFE9]">
+            {translated?.title ?? item.title}
           </h3>
         </div>
 
-        <p className="relative z-10 mt-5 flex-1 border-t border-[#F2EFE9]/8 pt-4 text-sm font-light leading-[1.65] text-[#F2EFE9]/68">
-          {item.summary}
+        <p className="relative z-10 mt-5 flex-1 border-t border-[#F2EFE9]/8 pt-4 text-sm font-light leading-[1.68] text-[#F2EFE9]/68">
+          {translated?.summary ?? item.summary}
         </p>
+
+        {isUxService && (
+          <a
+            href="#ux-ui-showcase"
+            onClick={(event) => {
+              event.preventDefault();
+              document.getElementById('ux-ui-showcase')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              });
+            }}
+            className="relative z-10 mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-[#B8A88A] transition-colors hover:text-[#F2EFE9]"
+          >
+            {t.work.uxShowcase.viewFromServiceLabel}
+            <ArrowUpRight
+              size={12}
+              className={isRtl ? '-scale-x-100' : undefined}
+              aria-hidden="true"
+            />
+          </a>
+        )}
       </div>
     </div>
   );
 }
 
 export function ServicesSection() {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const isVisible = useRevealOnScroll(sectionRef, 0.1);
 
@@ -95,23 +123,22 @@ export function ServicesSection() {
         >
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#B8A88A]">
-              Capabilities
+              {t.services.eyebrow}
             </p>
             <h2
               id="services-heading"
               className="font-display mt-4 uppercase text-[#ECE6D8] tracking-[-0.01em]"
               style={{
-                fontSize: 'clamp(3.3rem, 8.8vw, 7.2rem)',
-                lineHeight: 0.88,
+                fontSize: 'clamp(3rem, 8.2vw, 6.8rem)',
+                lineHeight: 0.9,
               }}
             >
-              SERVICES
+              {t.services.title}
             </h2>
           </div>
 
-          <p className="max-w-[42ch] text-sm leading-relaxed text-[#F2EFE9]/66 md:text-right">
-            Eight creative and digital disciplines combining strategic clarity, editorial craft,
-            and production discipline.
+          <p className="max-w-[42ch] text-sm leading-relaxed text-[#F2EFE9]/66 md:text-end">
+            {t.services.subtitle}
           </p>
         </div>
 
