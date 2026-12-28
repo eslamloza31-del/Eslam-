@@ -587,12 +587,12 @@
       "en": "A mobile-first hospitality experience designed to resolve guest needs before they become public complaints.",
       "ar": "تجربة ضيافة موجّهة للهاتف مصممة لمعالجة احتياجات النزلاء قبل تحوّلها إلى شكاوى عامة."
     },
-    "pdfUrl": "/assets/aistudio/IVY-Hotel-OS-clean_b042a171.pdf",
+    "pdfUrl": "/assets/aistudio/IVY-Hotel-OS-revised_5c944b91.pdf",
     "slides": [
       {
         "id": "ux-slide-01",
         "code": "01",
-        "src": "/assets/aistudio/ivy-hotel-os/page-01.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-01.jpg",
         "title": {
           "en": "Cover — Digital Guest Concierge",
           "ar": "الغلاف — خدمة الضيوف الرقمية"
@@ -601,16 +601,16 @@
       {
         "id": "ux-slide-02",
         "code": "02",
-        "src": "/assets/aistudio/ivy-hotel-os/page-02.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-02.jpg",
         "title": {
-          "en": "The Gap — The Hospitality Problem",
-          "ar": "الفجوة — تحدي تجربة الضيافة"
+          "en": "The Gap — Help Often Arrives Too Late",
+          "ar": "الفجوة — المساعدة قد تصل متأخرة"
         }
       },
       {
         "id": "ux-slide-03",
         "code": "03",
-        "src": "/assets/aistudio/ivy-hotel-os/page-03.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-03.jpg",
         "title": {
           "en": "One Concierge for the Entire Stay",
           "ar": "كونسيرج واحد طوال فترة الإقامة"
@@ -619,7 +619,7 @@
       {
         "id": "ux-slide-04",
         "code": "04",
-        "src": "/assets/aistudio/ivy-hotel-os/page-04.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-04.jpg",
         "title": {
           "en": "A Frictionless Guest Journey",
           "ar": "رحلة ضيف سلسة بدون تعقيد"
@@ -628,43 +628,43 @@
       {
         "id": "ux-slide-05",
         "code": "05",
-        "src": "/assets/aistudio/ivy-hotel-os/page-05.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-05.jpg",
         "title": {
-          "en": "Personalized First Screen",
-          "ar": "شاشة بداية مخصّصة للضيف"
+          "en": "Personalised from the First Tap",
+          "ar": "تجربة مخصّصة من أول لمسة"
         }
       },
       {
         "id": "ux-slide-06",
         "code": "06",
-        "src": "/assets/aistudio/ivy-hotel-os/page-06.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-06.jpg",
         "title": {
-          "en": "The Service Directory",
-          "ar": "دليل الخدمات الفندقية"
+          "en": "Service Discovery Without the Friction",
+          "ar": "اكتشاف الخدمات الفندقية بسلاسة"
         }
       },
       {
         "id": "ux-slide-07",
         "code": "07",
-        "src": "/assets/aistudio/ivy-hotel-os/page-07.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-07.jpg",
         "title": {
-          "en": "Venue Pages & Menus",
-          "ar": "صفحات المطاعم والقوائم"
+          "en": "Menus That Turn Browsing Into Action",
+          "ar": "صفحات المطاعم والقوائم التفاعلية"
         }
       },
       {
         "id": "ux-slide-08",
         "code": "08",
-        "src": "/assets/aistudio/ivy-hotel-os/page-08.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-08.jpg",
         "title": {
-          "en": "The Feedback Loop",
-          "ar": "حلقة التقييم والمتابعة الفورية"
+          "en": "Feedback While the Hotel Can Still Help",
+          "ar": "التقييم والمتابعة الفورية أثناء الإقامة"
         }
       },
       {
         "id": "ux-slide-09",
         "code": "09",
-        "src": "/assets/aistudio/ivy-hotel-os/page-09.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-09.jpg",
         "title": {
           "en": "A Luxury Interface System",
           "ar": "نظام واجهات فاخر"
@@ -673,7 +673,7 @@
       {
         "id": "ux-slide-10",
         "code": "10",
-        "src": "/assets/aistudio/ivy-hotel-os/page-10.jpg",
+        "src": "/assets/aistudio/ivy-hotel-os-revised/page-10.jpg",
         "title": {
           "en": "Value for Guests and Hotel Teams",
           "ar": "القيمة للضيوف وفريق الفندق"

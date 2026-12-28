@@ -128,8 +128,9 @@ test('validatePortfolioUpdate rejects tampered unsafe URLs and negative counters
   assert.equal(validatePortfolioUpdate(badAspect).ok, false);
 
   assert.ok(seed.uxCaseStudy);
-  assert.equal(seed.uxCaseStudy.pdfUrl, '/assets/aistudio/IVY-Hotel-OS-clean_b042a171.pdf');
+  assert.equal(seed.uxCaseStudy.pdfUrl, '/assets/aistudio/IVY-Hotel-OS-revised_5c944b91.pdf');
   assert.equal(seed.uxCaseStudy.slides.length, 10);
+  assert.equal(seed.uxCaseStudy.slides[0].src, '/assets/aistudio/ivy-hotel-os-revised/page-01.jpg');
   assert.equal(seed.uxCaseStudy.categories?.length, 2);
   assert.equal(seed.uxCaseStudy.projects?.length, 9);
   assert.equal(seed.uxCaseStudy.projects?.[0].title.en, 'IVY Hotels & Resorts');
